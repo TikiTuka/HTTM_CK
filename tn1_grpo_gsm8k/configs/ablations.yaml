@@ -1,0 +1,73 @@
+# Ablation study presets derived from base.yaml.
+# Note: The combined main baseline (accuracy_weight=1.0, format_weight=0.2)
+# is defined in base.yaml / main.yaml.
+
+base_config: "base.yaml"
+
+ablations:
+  # --- Reward Ablations ---
+  accuracy_only:
+    experiment:
+      name: "ablation_accuracy_only"
+      category: "reward_ablation"
+      evaluation_only: false
+      description: "Reward ablation: accuracy_weight=1.0, format_weight=0.0."
+    rewards:
+      accuracy_weight: 1.0
+      format_weight: 0.0
+
+  format_only:
+    experiment:
+      name: "ablation_format_only"
+      category: "reward_ablation"
+      evaluation_only: false
+      description: "Reward ablation: accuracy_weight=0.0, format_weight=0.2."
+    rewards:
+      accuracy_weight: 0.0
+      format_weight: 0.2
+      # All 6 mandatory diagnostics are inherited from base.yaml;
+      # never artificially modify rewards to avoid zero advantages.
+      modify_zero_advantage_rewards: false
+
+  # --- Hyperparameter Sensitivity Experiments ---
+  higher_beta:
+    experiment:
+      name: "ablation_higher_beta"
+      category: "hyperparameter_sensitivity"
+      evaluation_only: false
+      description: "Hyperparameter sensitivity: increase KL penalty beta from 0.001 to 0.04."
+    training:
+      beta: 0.04
+
+  fewer_generations:
+    experiment:
+      name: "ablation_fewer_generations"
+      category: "hyperparameter_sensitivity"
+      evaluation_only: false
+      description: "Hyperparameter sensitivity: reduce group size from 8 to 4 generations per prompt."
+    training:
+      num_generations: 4
+      generation_batch_size: 4
+
+  lora_rank_8:
+    experiment:
+      name: "ablation_lora_rank_8"
+      category: "hyperparameter_sensitivity"
+      evaluation_only: false
+      description: "Hyperparameter sensitivity: reduce LoRA rank from 16 to 8 (alpha=16)."
+    lora:
+      r: 8
+      lora_alpha: 16
+
+  # --- Control Model Evaluation (Evaluation-Only) ---
+  control_instruct_eval:
+    experiment:
+      name: "control_instruct_eval"
+      category: "control_evaluation"
+      # Enforced in execution code: never instantiate GRPOTrainer or optimizer.
+      evaluation_only: true
+      description: "Evaluation-only control: evaluate Qwen/Qwen2.5-1.5B-Instruct without GRPO training."
+    model:
+      name: "Qwen/Qwen2.5-1.5B-Instruct"
+    training:
+      max_steps: 0

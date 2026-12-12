@@ -1,0 +1,36 @@
+﻿# Main 300-step GRPO training configuration.
+# Run only after configs/pilot.yaml confirms memory, throughput, and checkpoint resume on T4.
+# Target max_steps=300 is subject to measured throughput, GPU memory, compute budget, and hard deadline.
+# Stage isolation: only gsm8k_validation (processed_local) is permitted during training;
+# gsm8k_test is permitted post-training only.
+
+inherits: "base.yaml"
+
+experiment:
+  name: "main_grpo_300steps"
+  category: "main"
+  evaluation_only: false
+  description: "Target 300-step GRPO reproduction run on Qwen2.5-1.5B-Base."
+
+dataset:
+  # Main training must never use the official GSM8K test set.
+  train_split: "train"
+
+training:
+  max_steps: 300
+  save_steps: 25
+  trl_overrides:
+    warmup_steps: 15
+
+evaluation:
+  suites:
+    gsm8k_validation:
+      enabled: true
+      max_samples: 200
+    gsm8k_test:
+      enabled: true
+      # Full official GSM8K test set (1,319 examples, subject to verified dataset count).
+      max_samples: null
+      expected_samples: 1319
+    math_500:
+      enabled: false

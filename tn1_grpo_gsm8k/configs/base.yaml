@@ -1,0 +1,206 @@
+# Base configuration for DeepSeek-R1 GRPO reproduction.
+# Note: Tesla T4 (~14.56 GB VRAM) memory feasibility for this configuration
+# is NOT assumed until confirmed by the pilot run (configs/pilot.yaml).
+
+experiment:
+  name: "base_grpo_qwen25_1.5b"
+  category: "main"
+  evaluation_only: false
+  description: "GRPO with rule-based accuracy and format rewards on Qwen2.5-1.5B-Base."
+  seed: 42
+  deterministic: false
+
+model:
+  name: "Qwen/Qwen2.5-1.5B"
+  control_model_name: "Qwen/Qwen2.5-1.5B-Instruct"
+  trust_remote_code: false
+  use_cache: false
+
+dataset:
+  name: "openai/gsm8k"
+  subset: "main"
+  train_split: "train"
+  eval_split: "test"
+  # openai/gsm8k only provides train and test; validation (200 samples) is carved
+  # deterministically from the official train split (seed=42) during P2 preprocessing.
+  source_train_split: "train"
+  validation_source_split: "train"
+  validation_split_seed: 42
+  validation_size: 200
+  train_samples: null
+  processed_files:
+    train: "data/processed/gsm8k_train.jsonl"
+    validation: "data/processed/gsm8k_validation.jsonl"
+    test: "data/processed/gsm8k_test.jsonl"
+  # Preprocessing-only limit: NOT a TRL GRPOConfig parameter.
+  max_prompt_length: 512
+  prompt_template: "r1_zero_math"
+
+quantization:
+  enabled: true
+  bits: 4
+  quant_type: "nf4"
+  use_double_quant: true
+  compute_dtype: "float16"
+
+lora:
+  enabled: true
+  r: 16
+  lora_alpha: 32
+  lora_dropout: 0.05
+  target_modules: "all-linear"
+  bias: "none"
+  task_type: "CAUSAL_LM"
+
+precision:
+  mode: "fp16"
+
+training:
+  algorithm: "grpo"
+  learning_rate: 2.0e-5
+  beta: 0.001
+  num_generations: 8
+  generation_batch_size: 8
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 8
+  max_completion_length: 512
+  temperature: 1.0
+  top_p: 1.0
+  max_steps: 300
+  save_steps: 25
+  logging_steps: 5
+  save_total_limit: 5
+  warmup_ratio: 0.05
+  lr_scheduler_type: "cosine"
+  weight_decay: 0.0
+  max_grad_norm: 1.0
+  optim: "paged_adamw_8bit"
+  gradient_checkpointing: true
+  report_to: "none"
+  log_completions: true
+  # Passed to trainer.train(resume_from_checkpoint=...), never to GRPOConfig.
+  resume_from_checkpoint: null
+  # Version-dependent TRL GRPOConfig overrides isolated here.
+  trl_overrides:
+    loss_type: "grpo"
+
+rewards:
+  # Independently configurable reward weights (combined main: 1.0 + 0.2).
+  accuracy_weight: 1.0
+  format_weight: 0.2
+  strict_format: true
+  think_tag: "think"
+  answer_tag: "answer"
+  # Never artificially modify rewards to avoid zero advantages.
+  modify_zero_advantage_rewards: false
+  required_diagnostics:
+    - "mean_accuracy_reward"
+    - "mean_format_reward"
+    - "mean_combined_reward"
+    - "group_reward_std"
+    - "zero_std_group_fraction"
+    - "valid_format_completion_rate"
+
+evaluation:
+  batch_size: 8
+  max_new_tokens: 512
+  save_raw_generations: true
+  # Test results must never be used for hyperparameter selection.
+  allow_test_for_selection: false
+  extraction_modes:
+    - "strict"
+    - "lenient"
+  metrics:
+    - "accuracy"
+    - "format_compliance"
+    - "mean_completion_length"
+    - "think_block_rate"
+  stages:
+    during_training:
+      allowed_suites:
+        - "gsm8k_validation"
+      forbidden_suites:
+        - "gsm8k_test"
+        - "math_500"
+    post_training:
+      allowed_suites:
+        - "gsm8k_test"
+        - "math_500"
+  suites:
+    gsm8k_validation:
+      enabled: true
+      role: "validation"
+      stage: "during_training"
+      # Never load split="validation" from Hugging Face GSM8K; use P2 processed file.
+      data_source: "processed_local"
+      source_dataset: "openai/gsm8k"
+      source_subset: "main"
+      source_split: "train"
+      processed_split: "validation"
+      processed_path: "data/processed/gsm8k_validation.jsonl"
+      split_seed: 42
+      max_samples: 200
+      metric_type: "pass@8"
+      num_samples_per_prompt: 8
+      do_sample: true
+      temperature: 1.0
+      save_raw_completions: true
+      extraction_modes:
+        - "strict"
+        - "lenient"
+    gsm8k_test:
+      enabled: true
+      role: "final_test"
+      stage: "post_training"
+      data_source: "processed_local"
+      source_dataset: "openai/gsm8k"
+      source_subset: "main"
+      source_split: "test"
+      processed_split: "test"
+      processed_path: "data/processed/gsm8k_test.jsonl"
+      # Full official test split (never truncated to 200).
+      max_samples: null
+      expected_samples: 1319
+      metric_type: "pass@1"
+      num_samples_per_prompt: 1
+      do_sample: false
+      temperature: 0.0
+      save_raw_completions: true
+      extraction_modes:
+        - "strict"
+        - "lenient"
+    math_500:
+      enabled: false
+      role: "ood_test"
+      stage: "post_training"
+      data_source: "huggingface"
+      source_dataset: "HuggingFaceH4/MATH-500"
+      source_subset: null
+      source_split: "test"
+      processed_split: "test"
+      processed_path: null
+      max_samples: 500
+      metric_type: "pass@1"
+      num_samples_per_prompt: 1
+      do_sample: false
+      temperature: 0.0
+      save_raw_completions: true
+      verify_source_before_eval: true
+      extraction_modes:
+        - "strict"
+        - "lenient"
+
+paths:
+  data_dir: "data"
+  raw_data_dir: "data/raw"
+  processed_data_dir: "data/processed"
+  manifests_dir: "data/manifests"
+  outputs_dir: "outputs"
+  logs_dir: "outputs/logs"
+  checkpoints_dir: "outputs/checkpoints"
+  evaluations_dir: "outputs/evaluations"
+  figures_dir: "outputs/figures"
+  reports_dir: "reports"
+  use_colab_drive: false
+  drive_mount_path: "/content/drive"
+  colab_output_root: "/content/drive/MyDrive/deepseek-r1-reproduction/outputs"

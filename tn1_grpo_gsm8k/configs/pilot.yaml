@@ -1,0 +1,41 @@
+# Initial 20-step T4 VRAM & throughput feasibility pilot configuration.
+# Keeps G=8 (num_generations=8, generation_batch_size=8), max_completion_length=512,
+# and gradient_accumulation_steps=8 from base.yaml to stress-test the target config
+# on Tesla T4 (~14.56 GB VRAM) and measure seconds per optimizer step.
+# Do NOT automatically reduce max_completion_length before investigating
+# generation overhead and GPU memory.
+# Validation uses the P2 processed local file (data/processed/gsm8k_validation.jsonl).
+
+inherits: "base.yaml"
+
+experiment:
+  name: "pilot_t4_feasibility"
+  category: "pilot"
+  evaluation_only: false
+  description: "20-step pilot run to verify Tesla T4 VRAM budget, seconds/step, and checkpoint resume."
+
+dataset:
+  train_samples: 64
+
+training:
+  max_steps: 20
+  # Saves at step 10 and step 20 so checkpoint resume can be verified.
+  save_steps: 10
+  save_total_limit: 2
+  # Log every step to measure seconds per optimizer step accurately.
+  logging_steps: 1
+  log_completions: true
+  # Set to e.g. "outputs/checkpoints/pilot_t4_feasibility/checkpoint-10" to test resume.
+  resume_from_checkpoint: null
+  trl_overrides:
+    warmup_steps: 1
+
+evaluation:
+  suites:
+    gsm8k_validation:
+      enabled: true
+      max_samples: 32
+    gsm8k_test:
+      enabled: false
+    math_500:
+      enabled: false
