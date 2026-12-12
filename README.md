@@ -6,8 +6,7 @@ Danh sách thành viên:
 
 1. Võ Quốc Hiếu (github.com/TikiTuka)
 
-2. Nguyễn Nhật Quân ()
-
+2. Nguyễn Nhật Quân (github.com/Nawonn)
 
 ## 2. Chạy thực nghiệm LC trên Kaggle
 
@@ -34,4 +33,3 @@ Kết quả nằm trong:
 ```text
 /kaggle/working/r1_lc_ablation_extended/full_<RUN_ID>/
 ```
-
