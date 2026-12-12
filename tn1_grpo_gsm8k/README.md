@@ -15,7 +15,7 @@ For the full record of experimental scope, methodological differences from the o
 All training and data settings are defined through the hierarchical YAML configuration in [`configs/base.yaml`](configs/base.yaml) and [`configs/main.yaml`](configs/main.yaml), and executed in [`notebooks/P3_6_Main_GRPO_Training.ipynb`](notebooks/P3_6_Main_GRPO_Training.ipynb).
 
 | Component | Configuration / Observed Value |
-|---|---|
+| --- | --- |
 | Base model | `Qwen/Qwen2.5-1.5B` (no SFT warm-up) |
 | Planned control model | `Qwen/Qwen2.5-1.5B-Instruct` (defined in `configs/ablations.yaml`; not executed) |
 | Training algorithm | GRPO (`loss_type: "grpo"`, `beta = 0.001`) |
@@ -146,7 +146,7 @@ The following runtime and package versions were verified from notebook execution
 Recorded in [`outputs/checkpoints/main_grpo_300steps/training_summary.json`](outputs/checkpoints/main_grpo_300steps/training_summary.json), [`trainer_state.json`](outputs/checkpoints/main_grpo_300steps/trainer_state.json), and [`reward_diagnostics_audit.json`](outputs/checkpoints/main_grpo_300steps/reward_diagnostics_audit.json):
 
 | Metric | Step 5 | Step 300 | Range / Final Summary |
-|---|---:|---:|---|
+| --- | ---: | ---: | --- |
 | `mean_accuracy_reward` | `0.0250` | `0.7000` | min `0.0250`, max `1.0000` |
 | `mean_format_reward` | `0.0750` | `1.0000` | min `0.0750`, max `1.0000` |
 | `mean_combined_reward` | `0.0400` | `0.9000` | min `0.0400`, max `1.2000` |
@@ -164,7 +164,7 @@ Recorded in [`outputs/checkpoints/main_grpo_300steps/training_summary.json`](out
 Sources: [`outputs/evaluations/baseline/gsm8k_validation_summary.json`](outputs/evaluations/baseline/gsm8k_validation_summary.json) and [`outputs/evaluations/post_training/gsm8k_validation_summary.json`](outputs/evaluations/post_training/gsm8k_validation_summary.json).
 
 | Metric | Baseline (`Qwen2.5-1.5B`) | Post-Training (`GRPO 300 steps`) |
-|---|---:|---:|
+| --- | ---: | ---: |
 | Strict `Pass@8` | `31.00%` | `93.00%` |
 | Lenient `Pass@8` | `70.00%` | `93.50%` |
 | Strict completion accuracy | `5.06%` | `67.06%` |
@@ -181,7 +181,7 @@ Sources: [`outputs/evaluations/baseline/gsm8k_validation_summary.json`](outputs/
 Source: [`outputs/evaluations/post_training/gsm8k_test_summary.json`](outputs/evaluations/post_training/gsm8k_test_summary.json) (post-training only).
 
 | Metric | Post-Training Result |
-|---|---:|
+| --- | ---: |
 | Questions evaluated | `1,319` |
 | Strict `Pass@1` | `55.12%` |
 | Lenient `Pass@1` | `55.27%` |
@@ -191,6 +191,7 @@ Source: [`outputs/evaluations/post_training/gsm8k_test_summary.json`](outputs/ev
 | Max-length completion rate (`≥ 512` tokens) | `0.61%` |
 
 > **Important methodological notes:**
+>
 > - **No baseline official-test evaluation was conducted.** Consequently, no post-RL accuracy improvement on the official GSM8K test set can be claimed.
 > - **Validation (`Pass@8`, 200 questions) and Official Test (`Pass@1`, 1,319 questions) are not directly comparable** because they differ in split role, sample size, and number of completions per prompt (`8` vs. `1`).
 > - **Rounding:** Percentages in the evaluation tables are rounded to two decimal places (standard half-up) from the raw summary JSON metrics.
@@ -255,6 +256,7 @@ print(result["manifest"]["final_split_counts"])
 ```
 
 > **Notes on regenerating splits:**
+>
 > - Running `prepare_gsm8k_splits()` overwrites `data/processed/gsm8k_*.jsonl` and creates manifest/statistics JSON files under `data/manifests/`.
 > - `load_hf_gsm8k()` downloads `openai/gsm8k` from Hugging Face Hub without pinning a revision SHA; exact reproduction requires the verified Hub revision listed in Section 2 (`740312add88f781978c0658806c59bc2815b9866`).
 
@@ -358,3 +360,18 @@ As documented in [EXPERIMENT_LIMITATIONS.md](EXPERIMENT_LIMITATIONS.md):
 ## 11. Research Scope
 
 This repository documents a **small-scale GRPO reproduction inspired by DeepSeek-R1** designed to study RL fine-tuning feasibility on a single Tesla T4 GPU. It **does not claim to reproduce the full DeepSeek-R1 system**, its model scale, multi-stage training pipeline, or emergent reasoning dynamics.
+
+## Trained Model Adapter
+
+The trained LoRA adapter (300-step GRPO checkpoint) is hosted on Hugging Face:
+
+**[TN1-GRPO GSM8K Qwen2.5-1.5B](https://huggingface.co/nhatquan32/tn1-grpo-gsm8k-qwen2.5-1.5b)**
+
+- Base model: `Qwen/Qwen2.5-1.5B`
+- Training method: QLoRA + GRPO
+- Training steps: 300
+- Adapter format: PEFT LoRA (`.safetensors`)
+
+The adapter is not a standalone model. The base model must also be loaded to perform inference.
+
+The uploaded adapter weights were verified against the original checkpoint using SHA256.
