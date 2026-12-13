@@ -33,3 +33,20 @@ Kết quả nằm trong:
 ```text
 /kaggle/working/r1_lc_ablation_extended/full_<RUN_ID>/
 ```
+
+## 3. Chạy demo TN2 trên máy cá nhân
+
+Yêu cầu: Python 3.10 trở lên, Internet để tải mô hình lần đầu. Chạy từ thư mục gốc repository:
+
+```powershell
+cd tn2_lc_reward/demo_tn2
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+.venv\Scripts\python.exe -m pip install -r requirements-live.txt
+.venv\Scripts\python.exe prepare_model.py
+.venv\Scripts\python.exe app.py --enable-live --offline --device cpu
+```
+
+Mở http://127.0.0.1:7860, chọn **Sinh câu trả lời mới**. Chỉ cần tải mô hình một lần; các lần sau chạy lại lệnh cuối. Dừng bằng Ctrl+C.
+
+Để xem kết quả đã lưu, không cần cài thư viện hay tải mô hình: chạy `python app.py` trong thư mục demo.

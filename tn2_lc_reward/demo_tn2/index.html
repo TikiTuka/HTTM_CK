@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TN2 · Đối chứng LC reward</title>
+<style>
+:root{--teal:#0f3d3e;--line:#ccd6d5;--muted:#59666c}*{box-sizing:border-box}body{font:16px/1.55 "Segoe UI",Arial,sans-serif;color:#1b2430;background:#fff;margin:0}main{max-width:1250px;margin:auto;padding:28px}h1{color:var(--teal);font-size:30px;margin:0 0 6px}h2{font-size:21px;color:var(--teal);margin:22px 0 10px}p{margin:8px 0 16px}.muted,small{color:var(--muted)}label{display:block;font-weight:600;margin:12px 0 5px}select,input,textarea,button{font:inherit;padding:9px 11px;border:1px solid #9fb1af;border-radius:3px;background:white;color:inherit}select,textarea{width:100%}textarea{min-height:110px;resize:vertical}button{background:var(--teal);color:white;cursor:pointer;padding:10px 22px;margin-top:16px}button:disabled{opacity:.5;cursor:wait}input:disabled,textarea:disabled{background:#f1f4f3;color:#445354}.controls{display:grid;grid-template-columns:1fr 1fr;gap:22px}.options{display:flex;gap:22px;flex-wrap:wrap}.options input{width:160px}.options select{width:200px}.outputs{display:grid;grid-template-columns:1fr 1fr;gap:28px}.outputs section{min-width:0}pre{font:15px/1.7 Consolas,"Microsoft YaHei",monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:520px;overflow:auto;padding:15px;background:#f5f7f6;border:1px solid var(--line);margin-top:16px}table{border-collapse:collapse;width:100%;margin:10px 0}td,th{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line)}th{background:#eef4f3;color:var(--teal)}td:last-child{text-align:right}details{margin:24px 0}summary{cursor:pointer;color:var(--teal);font-weight:600}#status{min-height:30px;margin-top:12px;white-space:pre-wrap}#provenance{font-weight:600;color:var(--teal)}.error{color:#a62020}#results[hidden]{display:none}@media(max-width:760px){main{padding:18px}.controls,.outputs{grid-template-columns:1fr}.options{gap:8px}h1{font-size:25px}}
+</style>
+<main>
+<h1>TN2 · Đối chứng phần thưởng ngôn ngữ</h1>
+<p class="muted">Qwen2.5-0.5B-Instruct · SFT chung · Hai nhánh GRPO sau 600 bước</p>
+<div class="controls">
+<div><label for="mode">Chế độ</label><select id="mode"><option value="replay">Xem kết quả đã lưu — không chạy mô hình</option><option value="live" id="live-option">Sinh câu trả lời mới — chạy mô hình local</option></select></div>
+<div><label for="example">Bài toán từ tập test (đủ 60 câu EN/ZH)</label><select id="example"></select></div>
+</div>
+<p id="availability" class="muted"></p>
+<label for="question">Câu hỏi</label><textarea id="question" maxlength="6000" disabled></textarea>
+<div class="options">
+<div><label for="language">Ngôn ngữ yêu cầu</label><select id="language" disabled><option value="en">Tiếng Anh (EN)</option><option value="zh">Tiếng Trung (ZH)</option></select></div>
+<div><label for="answer">Đáp án chuẩn (tùy chọn)</label><input id="answer" disabled placeholder="Ví dụ: 21"></div>
+<div><label for="seed">Seed chung</label><input id="seed" type="number" value="42" min="0" max="4294967295" disabled></div>
+<div><label for="limit">Token tối đa khi sinh mới</label><select id="limit" disabled><option>128</option><option selected>256</option><option>512</option><option>1536</option></select></div>
+</div>
+<button id="compare">So sánh kết quả đã lưu</button>
+<div id="status" role="status" aria-live="polite"></div>
+<div id="results" hidden>
+<p id="provenance"></p>
+<p id="run-info" class="muted"></p>
+<div class="outputs"><section><h2>Không LC · λ = 0</h2><div id="metrics-without_lc"></div><pre id="text-without_lc"></pre></section><section><h2>Có LC · λ = 1</h2><div id="metrics-with_lc"></div><pre id="text-with_lc"></pre></section></div>
+</div>
+<details><summary>Kết quả toàn bộ tập test và cách đọc demo</summary>
+<div id="summary"></div>
+<p>LC = tỷ lệ đơn vị văn xuôi thuộc ngôn ngữ đích theo bộ chấm TN2. Không còn văn xuôi sau tiền xử lý thì LC = 0. LC không chấm độ đúng toán học. Lang ID là một phép nhận diện ngôn ngữ riêng.</p>
+<p>Trong báo cáo, chênh lệch accuracy +3,33 điểm phần trăm có KTC 95% [−6,67; 13,33]; chênh lệch LC +1,67 có KTC [0,00; 5,00]. Trên 59 cặp cùng có văn xuôi, LC bằng 100% ở cả hai nhánh. Chưa xác lập lợi ích LC trong thiết lập này.</p>
+<p>Một vài câu minh họa không thay thế đánh giá tập test. Khi sinh mới, thay seed, giới hạn token, thiết bị hoặc môi trường có thể cho kết quả khác bản lưu. Hai nhánh luôn dùng chung câu hỏi, prompt và cấu hình sinh; đáp án chuẩn chỉ dùng chấm điểm.</p>
+</details>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let info, busy=false;
+async function request(url,options){const res=await fetch(url,options);const data=await res.json();if(!res.ok)throw Error(data.error||'Yêu cầu thất bại');return data;}
+const percent=x=>x==null?'—':(100*x).toFixed(2)+'%';
+function table(rows,header){const t=document.createElement('table');if(header){const tr=t.insertRow();header.forEach(v=>{const th=document.createElement('th');th.textContent=v;tr.appendChild(th);});}rows.forEach(row=>{const tr=t.insertRow();row.forEach(v=>{const td=tr.insertCell();td.textContent=v;});});return t;}
+function render(data){
+  $('results').hidden=false;
+  const replay=data.mode==='replay';
+  $('provenance').textContent=replay?'KẾT QUẢ ĐÃ LƯU từ lần đánh giá TN2, không có suy luận mới.':'KẾT QUẢ SINH MỚI từ hai checkpoint TN2 chạy trên máy này.';
+  $('run-info').textContent=replay?'Mẫu '+data.row_id+' · Test sau 600 bước · Thời gian bên dưới là thời gian sinh đã ghi nhận ở lượt chạy cũ.':'Thiết bị '+data.device+' · FP32 · Seed '+data.seed+' · T = '+data.temperature+' · top-p = '+data.top_p+' · Giới hạn '+data.max_new_tokens+' token · Tổng thời gian (gồm nạp lần đầu): '+data.elapsed_seconds.toFixed(1)+' s';
+  ['without_lc','with_lc'].forEach(arm=>{
+    const r=data[arm];
+    const rows=[['Đáp án trích được',r.prediction??'Không trích được'],['Đúng đáp án chuẩn',r.correct==null?'Chưa chấm (thiếu đáp án chuẩn)':r.correct?'Đúng':'Sai'],['LC',percent(r.lc_score)],['Có văn xuôi sau tiền xử lý',r.prose_present?'Có':'Không'],['Định dạng',r.format_ok?'Hợp lệ':'Không hợp lệ'],['Lang ID',r.detected_language??'Không xác định'],['Số token sinh',r.output_tokens],['Thời gian sinh',r.seconds.toFixed(2)+' s'],['Chạm giới hạn token',r.hit_token_limit?'Có':'Không']];
+    $('metrics-'+arm).replaceChildren(table(rows));$('text-'+arm).textContent=r.output;
+  });
+}
+function setMode(){const live=$('mode').value==='live';['question','language','answer','seed','limit'].forEach(id=>$(id).disabled=!live||busy);$('compare').textContent=live?'Sinh mới và so sánh hai nhánh':'So sánh kết quả đã lưu';$('results').hidden=true;}
+async function loadExample(){try{const r=await request('/api/replay?id='+encodeURIComponent($('example').value));$('question').value=r.question;$('language').value=r.target_lang;$('answer').value=r.answer_number;$('seed').value=r.without_lc.seed; if($('mode').value==='replay')render(r);}catch(e){$('status').textContent=e.message;}}
+$('mode').onchange=()=>{setMode();loadExample();};$('example').onchange=loadExample;
+$('question').oninput=()=>{if($('mode').value==='live'){$('answer').value='';$('results').hidden=true;$('status').textContent='Đã đổi câu hỏi. Nhập lại đáp án chuẩn nếu muốn chấm đúng/sai.';}};
+$('compare').onclick=async()=>{
+  if(busy)return;busy=true;$('status').className='';$('status').textContent=$('mode').value==='live'?'Đang chạy hai nhánh lần lượt. Lần đầu cần nạp mô hình; CPU có thể mất nhiều thời gian.':'Đang đọc bản lưu...';$('compare').disabled=true;$('mode').disabled=true;$('example').disabled=true;const live=$('mode').value==='live';const values={question:$('question').value,language:$('language').value,answer:$('answer').value,seed:Number($('seed').value),max_new_tokens:Number($('limit').value)};['question','language','answer','seed','limit'].forEach(id=>$(id).disabled=true);
+  try{const r=live?await request('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(values)}):await request('/api/replay?id='+encodeURIComponent($('example').value));render(r);$('status').textContent='Đã hoàn tất.';}catch(e){$('status').className='error';$('status').textContent=e.message;}finally{busy=false;$('compare').disabled=false;$('mode').disabled=false;$('example').disabled=false;['question','language','answer','seed','limit'].forEach(id=>$(id).disabled=!live);}
+};
+(async()=>{try{info=await request('/api/info');$('live-option').disabled=!info.live_enabled;$('availability').textContent=info.live_enabled?'Đã bật sinh mới. Có thể chọn bài test hoặc tự nhập câu hỏi tiếng Anh / Trung.':'Đang ở chế độ không cần GPU. Để sinh mới, chạy app.py với --enable-live (xem README).';info.examples.forEach(e=>{const option=document.createElement('option');option.value=e.row_id;option.textContent=e.row_id+' · '+e.question.slice(0,90);$('example').appendChild(option);});$('example').value='mgsm_050_zh';const a=info.metrics.without_lc,b=info.metrics.with_lc;$('summary').replaceChildren(table([['Sampled pass@1 (%)',a.sampled_pass_at_1_pct.toFixed(2),b.sampled_pass_at_1_pct.toFixed(2)],['LC (%)',a.lc_word_score_pct.toFixed(2),b.lc_word_score_pct.toFixed(2)],['Định dạng (%)',a.format_pct.toFixed(2),b.format_pct.toFixed(2)]],['60 câu / 30 bài gốc','Không LC','Có LC']));await loadExample();}catch(e){$('status').className='error';$('status').textContent=e.message;}})();
+</script>
+</html>
