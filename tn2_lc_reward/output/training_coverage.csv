@@ -1,0 +1,3 @@
+,completed_steps,recorded_rollouts,available_prompts,unique_prompts_used,prompt_coverage_pct,unique_problem_groups_used,min_prompt_visits,max_prompt_visits
+without_lc,600.0,2400.0,300.0,300.0,100.0,150.0,2.0,2.0
+with_lc,600.0,2400.0,300.0,300.0,100.0,150.0,2.0,2.0

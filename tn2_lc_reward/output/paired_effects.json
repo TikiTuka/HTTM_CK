@@ -1,0 +1,34 @@
+{
+  "correct": {
+    "with_minus_without_pp": 3.3333333333333335,
+    "paired_group_bootstrap_95_interval": [
+      -6.666666666666667,
+      13.333333333333334
+    ],
+    "n_problem_groups": 30
+  },
+  "lc_score": {
+    "with_minus_without_pp": 1.6666666666666667,
+    "paired_group_bootstrap_95_interval": [
+      0.0,
+      5.0
+    ],
+    "n_problem_groups": 30
+  },
+  "detected_language_match": {
+    "with_minus_without_pp": 1.6666666666666667,
+    "paired_group_bootstrap_95_interval": [
+      -6.666666666666667,
+      10.0
+    ],
+    "n_problem_groups": 30
+  },
+  "format_ok": {
+    "with_minus_without_pp": -8.333333333333332,
+    "paired_group_bootstrap_95_interval": [
+      -15.0,
+      -1.6666666666666667
+    ],
+    "n_problem_groups": 30
+  }
+}

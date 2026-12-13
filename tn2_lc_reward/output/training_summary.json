@@ -1,0 +1,18 @@
+{
+  "without_lc": {
+    "zero_std_reward_group_fraction": 0.3,
+    "truncated_rollout_fraction": 0.004583333333333333,
+    "mean_accuracy_reward": 0.13166666666666665,
+    "mean_format_reward": 0.7345833333333334,
+    "mean_lc_score": 0.9368130942016755,
+    "mean_total_reward": 0.86625
+  },
+  "with_lc": {
+    "zero_std_reward_group_fraction": 0.21833333333333332,
+    "truncated_rollout_fraction": 0.004166666666666667,
+    "mean_accuracy_reward": 0.12083333333333333,
+    "mean_format_reward": 0.6995833333333333,
+    "mean_lc_score": 0.9645269819300173,
+    "mean_total_reward": 1.7849436485966839
+  }
+}

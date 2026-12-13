@@ -1,0 +1,3 @@
+,responses,problem_groups,sampled_pass_at_1_pct,lc_word_score_pct,lc_95pct_pass_pct,language_id_match_pct,prose_coverage_pct,nonempty_prose_pct,language_id_coverage_pct,lc_conditional_nonempty_pct,format_pct,parsed_answer_pct,correct_and_language_id_pct,hit_token_limit_pct,mean_output_tokens,mean_repetition_fraction
+without_lc,60.0,30.0,21.666666666666668,98.33333333333333,98.33333333333333,93.33333333333333,88.33333333333333,98.33333333333333,98.33333333333333,100.0,100.0,95.0,21.666666666666668,0.0,80.98333333333333,0.1425732270275023
+with_lc,60.0,30.0,25.0,100.0,100.0,95.0,86.66666666666667,100.0,100.0,100.0,91.66666666666666,93.33333333333333,23.333333333333332,0.0,78.83333333333333,0.1436774443479388

@@ -1,0 +1,20 @@
+{
+  "phase": "without_lc",
+  "step": 300,
+  "responses": 16,
+  "problem_groups": 8,
+  "sampled_pass_at_1_pct": 18.75,
+  "lc_word_score_pct": 93.75,
+  "lc_95pct_pass_pct": 93.75,
+  "language_id_match_pct": 81.25,
+  "prose_coverage_pct": 62.5,
+  "nonempty_prose_pct": 93.75,
+  "language_id_coverage_pct": 93.75,
+  "lc_conditional_nonempty_pct": 100.0,
+  "format_pct": 87.5,
+  "parsed_answer_pct": 87.5,
+  "correct_and_language_id_pct": 18.75,
+  "hit_token_limit_pct": 0.0,
+  "mean_output_tokens": 48.6875,
+  "mean_repetition_fraction": 0.14737029887405828
+}
