@@ -1,0 +1,75 @@
+{
+  "config": {
+    "mode": "full",
+    "experiment": "R1_B6_language_consistency_ablation_extended",
+    "run_variant": "extended_prompt_coverage",
+    "pipeline_version": 3,
+    "precision": "float32",
+    "reward_version": "ungated_full_reasoning_v2",
+    "model_id": "Qwen/Qwen2.5-0.5B-Instruct",
+    "model_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "dataset_id": "juletxara/mgsm",
+    "dataset_revision": "b2f13d426afe3be8d69a7e739b36724db8b66bbc",
+    "languages": [
+      "en",
+      "zh"
+    ],
+    "seed": 42,
+    "n_rl_groups": 150,
+    "n_val_groups": 8,
+    "n_test_groups": 30,
+    "split_group_counts": [
+      150,
+      50,
+      50
+    ],
+    "max_prompt_tokens": 640,
+    "cold_max_tokens": 1024,
+    "cold_epochs": 3,
+    "cold_max_steps": -1,
+    "cold_learning_rate": 0.0001,
+    "rl_passes": 2,
+    "rl_steps": 600,
+    "num_generations": 4,
+    "train_max_new_tokens": 768,
+    "eval_max_new_tokens": 1536,
+    "eval_samples": 1,
+    "probe_every": 150,
+    "save_every": 50,
+    "rl_learning_rate": 1e-05,
+    "beta": 0.001,
+    "epsilon": 0.2,
+    "train_temperature": 1.0,
+    "eval_temperature": 0.6,
+    "top_p": 0.95,
+    "lc_weight": 1.0,
+    "min_prose_units": 8,
+    "lora_r": 8,
+    "lora_alpha": 16,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj"
+    ]
+  },
+  "revisions": {
+    "model": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "dataset": "b2f13d426afe3be8d69a7e739b36724db8b66bbc"
+  },
+  "versions": {
+    "torch": "2.11.0+cu130",
+    "transformers": "4.57.6",
+    "peft": "0.18.1",
+    "accelerate": "1.12.0",
+    "datasets": "4.5.0",
+    "trl": "0.27.2",
+    "jieba": "0.42.1",
+    "langdetect": "1.0.9"
+  },
+  "source_sha256": {
+    "reward": "249ce5fefe35949b7890278dc7aeb5400bb0f79411af1af94a55f7a14516f675",
+    "training": "25fc18aea3b66dc262b8d69426a6c5f453dbbeb33d7dff30c3a5ae659d1a169a",
+    "coverage": "606a9034e8a19e17f765a9bf67cfa95f1276f317be84015c695ffa45163fb1cb"
+  }
+}
