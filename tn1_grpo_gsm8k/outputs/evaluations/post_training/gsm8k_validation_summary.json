@@ -1,0 +1,29 @@
+{
+  "stage": "post_training",
+  "model": "Qwen/Qwen2.5-1.5B",
+  "adapter": "/content/drive/MyDrive/AI_Research/deepseek-r1-reproduction/outputs/checkpoints/main_grpo_300steps/final_adapter",
+  "dataset": "openai/gsm8k",
+  "split": "validation",
+  "num_questions": 200,
+  "num_completions": 1600,
+  "num_samples_per_question": 8,
+  "generation_config": {
+    "do_sample": true,
+    "temperature": 1.0,
+    "top_p": 1.0,
+    "top_k": 0,
+    "max_new_tokens": 512,
+    "seed": 42
+  },
+  "metrics": {
+    "strict_pass_at_8": 0.93,
+    "lenient_pass_at_8": 0.935,
+    "strict_completion_accuracy": 0.670625,
+    "lenient_completion_accuracy": 0.671875,
+    "format_compliance": 0.990625,
+    "think_block_rate": 0.993125,
+    "mean_completion_tokens": 154.56125,
+    "max_length_completion_rate": 0.00625
+  },
+  "elapsed_seconds_this_run": 4475.353184207001
+}

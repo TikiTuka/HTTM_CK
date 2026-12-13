@@ -1,0 +1,28 @@
+{
+  "stage": "baseline",
+  "model": "Qwen/Qwen2.5-1.5B",
+  "dataset": "openai/gsm8k",
+  "split": "validation",
+  "num_questions": 200,
+  "num_completions": 1600,
+  "num_samples_per_question": 8,
+  "generation_config": {
+    "do_sample": true,
+    "temperature": 1.0,
+    "top_p": 1.0,
+    "top_k": 0,
+    "max_new_tokens": 512,
+    "seed": 42
+  },
+  "metrics": {
+    "strict_pass_at_8": 0.31,
+    "lenient_pass_at_8": 0.7,
+    "strict_completion_accuracy": 0.050625,
+    "lenient_completion_accuracy": 0.203125,
+    "format_compliance": 0.1175,
+    "think_block_rate": 0.26,
+    "mean_completion_tokens": 293.645625,
+    "max_length_completion_rate": 0.20875
+  },
+  "elapsed_seconds_this_run": 5719.188118281001
+}

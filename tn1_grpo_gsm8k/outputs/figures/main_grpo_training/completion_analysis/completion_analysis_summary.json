@@ -1,0 +1,15 @@
+{
+  "total_completion_records": 480,
+  "unique_training_steps": 60,
+  "step_range": [
+    5,
+    300
+  ],
+  "overall_format_compliance": 0.9166666666666666,
+  "mean_combined_reward": 0.708333359255145,
+  "std_combined_reward": 0.5176764325895963,
+  "mean_advantage": -2.300366759300232e-08,
+  "mean_completion_words": 96.60208333333334,
+  "mean_think_words_valid_only": 85.24090909090908,
+  "mean_answer_words_valid_only": 1.4386363636363637
+}

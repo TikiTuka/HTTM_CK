@@ -1,0 +1,22 @@
+{
+  "model": "Qwen/Qwen2.5-1.5B",
+  "training_method": "GRPO + QLoRA",
+  "training_steps": 300,
+  "training_runtime_seconds": 10694.8544,
+  "training_loss": 8.733974876425539e-05,
+  "learning_rate": 2e-05,
+  "num_generations": 8,
+  "max_completion_length": 512,
+  "reward_weights": {
+    "accuracy": 1.0,
+    "format": 0.2
+  },
+  "reward_diagnostics": [
+    "mean_accuracy_reward",
+    "mean_format_reward",
+    "mean_combined_reward",
+    "group_reward_std",
+    "zero_std_group_fraction",
+    "valid_format_completion_rate"
+  ]
+}
